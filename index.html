@@ -75,12 +75,33 @@ button,input,select,textarea{font:inherit}
 .generator-view.active{display:block}
 .layout{display:grid;grid-template-columns:420px 1fr;gap:18px;margin-top:18px}
 .layout.output-only{grid-template-columns:1fr}
-.input-layout{margin:18px 0 0}
-.input-layout .form-card{padding:18px}
-.input-layout .section-title{margin-bottom:10px}
-.input-layout .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px}
-.input-layout select,.input-layout input{padding:10px 12px;border-radius:14px}
-.input-layout .actions{margin-top:12px}
+.input-layout{max-width:1040px;margin:18px auto 0}
+.input-layout .form-card{padding:24px}
+.input-layout .section-title{margin-bottom:8px}
+.form-intro{margin:0 0 24px;color:var(--muted);font-size:13px;line-height:1.5}
+.parameter-section + .parameter-section{margin-top:24px;padding-top:24px;border-top:1px solid var(--line)}
+.parameter-section-title{display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:15px;font-weight:800;color:#dce7ff}
+.section-step{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border:1px solid rgba(122,150,212,.2);border-radius:8px;color:#9fb9ef;font-size:12px}
+.input-layout .parameter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;align-items:start}
+.input-layout .field{min-width:0}
+.custom-fields{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;padding:16px;background:rgba(79,135,255,.045);border:1px solid rgba(122,150,212,.16);border-radius:14px}
+.custom-fields.single-field{grid-template-columns:1fr}
+.input-layout select,.input-layout input:not([type="checkbox"]){height:48px;min-width:0;padding:0 14px;border-radius:12px;line-height:normal}
+.input-layout .field > label,.field-label-text{min-height:18px;line-height:18px}
+.field-label-text{color:#b4c3df;font-size:12px;font-weight:800;letter-spacing:.02em}
+.input-layout .field > label{color:#b4c3df}
+.field-hint{margin:0;color:var(--muted);font-size:12px;line-height:1.4}
+.feature-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.feature-option{display:flex;align-items:center;gap:9px;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:#0c1630;color:#c7d5ef;cursor:pointer}
+.feature-option:has(input:checked){border-color:rgba(79,135,255,.45);background:rgba(79,135,255,.1);color:var(--text)}
+.feature-option:focus-within{outline:2px solid #83aaff;outline-offset:3px}
+.input-layout .feature-option input{flex:0 0 18px;width:18px;height:18px;margin:0;padding:0;accent-color:var(--blue);box-shadow:none}
+.condition-options{grid-column:1/-1;gap:20px}
+.condition-options .feature-option{font-size:13px}
+.defect-details{margin-top:18px}
+.input-layout .actions{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+.input-layout .actions .btn{min-height:48px;border-radius:12px}
+button:focus-visible{outline:2px solid #83aaff;outline-offset:3px}
 .results-layout{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
 .results-layout{
   height:calc(100vh - 156px);
@@ -108,7 +129,6 @@ button,input,select,textarea{font:inherit}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .field{display:flex;flex-direction:column;gap:7px}
 .field.full{grid-column:1/-1}
-.custom-pair-row{display:grid;grid-column:1/-1;grid-template-columns:1fr 1fr;gap:12px}
 label{
   color:#9fb0cf;
   font-size:12px;
@@ -243,17 +263,23 @@ textarea{
 .toast.show{opacity:1;transform:translateY(0)}
 @media (max-width:980px){
   .layout,.results-layout{grid-template-columns:1fr}
-  .input-layout .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .results-layout{height:auto}
   .results-layout .output-card{min-height:560px}
 }
 @media (max-width:640px){
   body{padding:14px}
   .header{width:100%}
-  .form-card,.output-card{padding:16px}
-  .grid,.input-layout .grid{grid-template-columns:1fr}
+  .form-card,.output-card,.input-layout .form-card{padding:16px}
+  .grid,.input-layout .parameter-grid,.custom-fields{grid-template-columns:1fr}
+  .input-layout .section-title{margin-bottom:8px}
+  .form-intro{margin-bottom:20px}
+  .custom-fields{padding:12px}
+  .condition-options{grid-template-columns:1fr;gap:10px}
+  .input-layout .actions{margin-top:20px;padding-top:16px}
+  .parameter-section + .parameter-section{margin-top:20px;padding-top:20px}
   .copy-row{grid-template-columns:1fr}
   .switcher{width:100%}
+  .switch-btn{min-width:0;min-height:46px;padding:0 8px;font-size:13px}
 }
 </style>
 </head>
@@ -261,10 +287,10 @@ textarea{
 <div class="container">
   <div class="header">
     <div class="switcher-wrap">
-      <div class="switcher">
-        <button class="switch-btn active" data-view="inputView" type="button">Параметри</button>
-        <button class="switch-btn" data-view="resultsView" type="button">Результати</button>
-        <button class="switch-btn" data-view="wordView" type="button">Чек-лист</button>
+      <div class="switcher" role="navigation" aria-label="Розділи генератора">
+        <button class="switch-btn active" data-view="inputView" type="button" aria-current="page" aria-controls="inputView">Параметри</button>
+        <button class="switch-btn" data-view="resultsView" type="button" aria-controls="resultsView">Результати</button>
+        <button class="switch-btn" data-view="wordView" type="button" aria-controls="wordView">Чек-лист</button>
       </div>
     </div>
   </div>
@@ -273,99 +299,135 @@ textarea{
     <div class="layout output-only input-layout">
       <div class="card form-card">
         <h2 class="section-title">Параметри ноутбука</h2>
-        <div class="grid">
-          <div class="field">
-            <label for="olx_type">Тип</label>
-            <select id="olx_type"><option>Ноутбук</option><option>Потужний</option></select>
-          </div>
-          <div class="field">
-            <label for="olx_model">Модель</label>
-            <select id="olx_model"><option>HP EliteBook 850 G7</option><option>HP Zbook G4</option><option>HP Zbook G5</option><option>HP Zbook G6</option><option>Інше</option></select>
-          </div>
-          <div class="custom-pair-row" id="olx_model_custom_wrap" style="display:none;">
+        <p class="form-intro">Заповніть характеристики та отримайте описи для OLX і Telegram.</p>
+        <section class="parameter-section" aria-labelledby="laptop_title">
+          <h3 id="laptop_title" class="parameter-section-title"><span class="section-step" aria-hidden="true">1</span>Ноутбук</h3>
+          <div class="parameter-grid">
             <div class="field">
-              <label for="olx_model_custom">Лінійка моделі</label>
-              <select id="olx_model_custom"><option>HP EliteBook</option><option>HP Zbook</option><option>HP Probook</option></select>
+              <label for="olx_model">Модель</label>
+              <select id="olx_model" aria-controls="olx_model_custom_wrap"><option>HP EliteBook 850 G7</option><option>HP Zbook G4</option><option>HP Zbook G5</option><option>HP Zbook G6</option><option>Інше</option></select>
             </div>
             <div class="field">
-              <label for="olx_model_details">Конкретна модель</label>
-              <input id="olx_model_details" placeholder="Наприклад: 850 G7">
+              <label for="olx_type">Тип</label>
+              <select id="olx_type"><option>Ноутбук</option><option>Потужний</option></select>
+            </div>
+            <div class="custom-fields" id="olx_model_custom_wrap" style="display:none;">
+              <div class="field">
+                <label for="olx_model_custom">Лінійка моделі</label>
+                <select id="olx_model_custom"><option>HP EliteBook</option><option>HP Zbook</option><option>HP Probook</option></select>
+              </div>
+              <div class="field">
+                <label for="olx_model_details">Конкретна модель</label>
+                <input id="olx_model_details" placeholder="Наприклад: 850 G7">
+              </div>
             </div>
           </div>
-          <div class="field">
-            <label for="olx_cpu">Процесор</label>
-            <select id="olx_cpu"><option>i5-10210U</option><option>i5-10310U</option><option>i7-8750H</option><option>i7-9850H</option><option>i7-7820HQ</option><option>Інше</option></select>
-          </div>
-          <div class="custom-pair-row" id="olx_cpu_custom_wrap" style="display:none;">
+        </section>
+        <section class="parameter-section" aria-labelledby="configuration_title">
+          <h3 id="configuration_title" class="parameter-section-title"><span class="section-step" aria-hidden="true">2</span>Конфігурація</h3>
+          <div class="parameter-grid">
             <div class="field">
-              <label for="olx_cpu_custom">Серія процесора</label>
-              <select id="olx_cpu_custom"><option>i5-</option><option>i7-</option></select>
+              <label for="olx_cpu">Процесор</label>
+              <select id="olx_cpu" aria-controls="olx_cpu_custom_wrap"><option>i5-10210U</option><option>i5-10310U</option><option>i7-8750H</option><option>i7-9850H</option><option>i7-7820HQ</option><option>Інше</option></select>
+            </div>
+            <div class="field" role="group" aria-labelledby="cpu_cores_label" aria-describedby="cpu_cores_hint">
+              <span id="cpu_cores_label" class="field-label-text">Ядра і потоки</span>
+              <div class="feature-options">
+                <label class="feature-option" for="olx_cpu_cores_4">
+                  <input type="checkbox" id="olx_cpu_cores_4" checked aria-describedby="cpu_cores_hint">
+                  <span>4 ядра<br>8 потоків</span>
+                </label>
+                <label class="feature-option" for="olx_cpu_cores_6">
+                  <input type="checkbox" id="olx_cpu_cores_6" aria-describedby="cpu_cores_hint">
+                  <span>6 ядер<br>12 потоків</span>
+                </label>
+              </div>
+              <p id="cpu_cores_hint" class="field-hint">Зніміть обидві позначки, щоб не додавати в OLX.</p>
+            </div>
+            <div class="custom-fields" id="olx_cpu_custom_wrap" style="display:none;">
+              <div class="field">
+                <label for="olx_cpu_custom">Серія процесора</label>
+                <select id="olx_cpu_custom"><option>i5-</option><option>i7-</option><option value="AMD Ryzen ">Ryzen</option></select>
+              </div>
+              <div class="field">
+                <label for="olx_cpu_details">Модель процесора</label>
+                <input id="olx_cpu_details" placeholder="Наприклад: 10310U">
+              </div>
             </div>
             <div class="field">
-              <label for="olx_cpu_details">Модель процесора</label>
-              <input id="olx_cpu_details" placeholder="Наприклад: 10310U">
+              <label for="olx_ram">Оперативна памʼять</label>
+              <select id="olx_ram"><option>16 Гб DDR4</option><option>32 Гб DDR4</option></select>
+            </div>
+            <div class="field">
+              <label for="olx_ssd">Накопичувач</label>
+              <select id="olx_ssd"><option>256 SSD</option><option>512 SSD</option><option>1024 SSD</option></select>
+            </div>
+            <div class="field">
+              <label for="olx_gpu">Відеокарта</label>
+              <select id="olx_gpu" aria-controls="olx_gpu_custom_wrap">
+                <option>HD Graphics 620</option>
+                <option>Intel UHD Graphics 620</option>
+                <option>Intel UHD Graphics 630</option>
+                <option>Intel UHD Graphics</option>
+                <option>Intel Iris Xe Graphics</option>
+                <option>NVIDIA Quadro M1200</option>
+                <option>NVIDIA Quadro M2000</option>
+                <option>NVIDIA Quadro M2200</option>
+                <option>NVIDIA Quadro P600</option>
+                <option>NVIDIA Quadro P1000</option>
+                <option>NVIDIA Quadro P2000</option>
+                <option>NVIDIA Quadro T1000</option>
+                <option>NVIDIA Quadro T2000</option>
+                <option>Інше</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="olx_screen_size">Діагональ екрана</label>
+              <select id="olx_screen_size"><option value="14">14″</option><option value="15.6" selected>15.6″</option><option value="17.3">17.3″</option></select>
+            </div>
+            <div class="custom-fields single-field" id="olx_gpu_custom_wrap" style="display:none;">
+              <div class="field">
+                <label for="olx_gpu_custom">Своя відеокарта</label>
+                <input id="olx_gpu_custom" placeholder="Введіть назву відеокарти">
+              </div>
             </div>
           </div>
-          <div class="field">
-            <label for="olx_ram">Оперативна памʼять</label>
-            <select id="olx_ram"><option>16 Гб DDR4</option><option>32 Гб DDR4</option></select>
+        </section>
+        <section class="parameter-section" aria-labelledby="sale_title">
+          <h3 id="sale_title" class="parameter-section-title"><span class="section-step" aria-hidden="true">3</span>Стан і продаж</h3>
+          <div class="parameter-grid">
+            <div class="field">
+              <label for="olx_state">Стан</label>
+              <select id="olx_state"><option>9/10</option><option>8/10</option><option>Як новий</option></select>
+            </div>
+            <div class="field">
+              <label for="olx_battery">Батарея, %</label>
+              <input id="olx_battery" inputmode="numeric" placeholder="Наприклад: 86">
+            </div>
+            <div class="field">
+              <label for="olx_code">Код товару</label>
+              <input id="olx_code" placeholder="Наприклад: 200">
+            </div>
+            <div class="field">
+              <label for="olx_price">Ціна</label>
+              <input id="olx_price" inputmode="decimal" placeholder="Наприклад: 12500">
+            </div>
+            <div class="feature-options condition-options" role="group" aria-label="Особливості ноутбука">
+              <label class="feature-option" for="olx_backlight">
+                <input type="checkbox" id="olx_backlight" checked>
+                <span>Підсвітка клавіатури</span>
+              </label>
+              <label class="feature-option" for="olx_defect">
+                <input type="checkbox" id="olx_defect" aria-controls="olx_defect_text_wrap">
+                <span>Є дефект</span>
+              </label>
+            </div>
           </div>
-          <div class="field">
-            <label for="olx_ssd">Накопичувач</label>
-            <select id="olx_ssd"><option>256 SSD</option><option>512 SSD</option><option>1024 SSD</option></select>
-          </div>
-          <div class="field">
-            <label for="olx_gpu">Відеокарта</label>
-            <select id="olx_gpu">
-              <option>HD Graphics 620</option>
-              <option>Intel UHD Graphics 620</option>
-              <option>Intel UHD Graphics 630</option>
-              <option>Intel UHD Graphics</option>
-              <option>Intel Iris Xe Graphics</option>
-              <option>NVIDIA Quadro M1200</option>
-              <option>NVIDIA Quadro M2000</option>
-              <option>NVIDIA Quadro M2200</option>
-              <option>NVIDIA Quadro P600</option>
-              <option>NVIDIA Quadro P1000</option>
-              <option>NVIDIA Quadro P2000</option>
-              <option>NVIDIA Quadro T1000</option>
-              <option>NVIDIA Quadro T2000</option>
-              <option>Інше</option>
-            </select>
-          </div>
-          <div class="field full" id="olx_gpu_custom_wrap" style="display:none;">
-            <label for="olx_gpu_custom">Своя відеокарта</label>
-            <input id="olx_gpu_custom" placeholder="Введіть назву відеокарти">
-          </div>
-          <div class="field">
-            <label for="olx_code">Код товару</label>
-            <input id="olx_code" placeholder="Наприклад: 200">
-          </div>
-          <div class="field">
-            <label for="olx_battery">Батарея, %</label>
-            <input id="olx_battery" placeholder="Наприклад: 86">
-          </div>
-          <div class="field">
-            <label for="olx_price">Ціна</label>
-            <input id="olx_price" placeholder="Наприклад: 12500">
-          </div>
-          <div class="field">
-            <label for="olx_state">Стан</label>
-            <select id="olx_state"><option>9/10</option><option>8/10</option><option>Як новий</option></select>
-          </div>
-          <div class="field" style="flex-direction:row;align-items:center;gap:10px;">
-            <input type="checkbox" id="olx_backlight" checked style="width:auto;padding:0;">
-            <label for="olx_backlight" style="margin:0;">Підсвітка (клавіатура з підсвіткою)</label>
-          </div>
-          <div class="field" style="flex-direction:row;align-items:center;gap:10px;">
-            <input type="checkbox" id="olx_defect" style="width:auto;padding:0;">
-            <label for="olx_defect" style="margin:0;">Дефект</label>
-          </div>
-          <div class="field full" id="olx_defect_text_wrap" style="display:none;">
-            <label for="olx_defect_text">Текст дефекту</label>
+          <div class="field defect-details" id="olx_defect_text_wrap" style="display:none;">
+            <label for="olx_defect_text">Опис дефекту</label>
             <input id="olx_defect_text" placeholder="Наприклад: є подряпина на кришці">
           </div>
-        </div>
+        </section>
         <div class="actions">
           <button class="btn btn-primary" onclick="generateResults()">Згенерувати описи</button>
         </div>
@@ -376,6 +438,7 @@ textarea{
   <section id="resultsView" class="generator-view">
     <div class="results-layout">
       <div class="card output-card">
+        <div class="output-top"><h2>OLX</h2></div>
         <div class="field">
           <label for="olx_titleField">Заголовок</label>
           <div class="copy-row">
@@ -392,6 +455,7 @@ textarea{
         </div>
       </div>
       <div class="card output-card">
+        <div class="output-top"><h2>Telegram</h2></div>
         <div class="field" style="flex:1;">
           <label for="tg_result">Текст</label>
           <textarea id="tg_result" placeholder="Тут буде готовий текст"></textarea>
@@ -422,7 +486,7 @@ textarea{
   </section>
 </div>
 
-<div id="toast" class="toast">Скопійовано</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
 
@@ -445,12 +509,24 @@ function bindGeneratorEvents(){
   document.getElementById('olx_cpu').addEventListener('change', () => toggleCustomField('olx','cpu'));
   document.getElementById('olx_gpu').addEventListener('change', () => toggleCustomField('olx','gpu'));
   document.getElementById('olx_defect').addEventListener('change', () => toggleDefectField('olx'));
+  const updateCpuPlaceholder = () => {
+    const ryzen = document.getElementById('olx_cpu_custom').value.startsWith('AMD Ryzen');
+    document.getElementById('olx_cpu_details').placeholder = ryzen ? 'Наприклад: 5 5600U' : 'Наприклад: 10310U';
+  };
+  document.getElementById('olx_cpu_custom').addEventListener('change', updateCpuPlaceholder);
+  updateCpuPlaceholder();
   toggleCustomField('olx','model');
   toggleCustomField('olx','cpu');
   toggleCustomField('olx','gpu');
   toggleDefectField('olx');
 
-  ['olx_type','olx_model','olx_model_custom','olx_model_details','olx_cpu','olx_cpu_custom','olx_cpu_details','olx_ram','olx_ssd','olx_gpu','olx_gpu_custom','olx_code','olx_battery','olx_price','olx_state','olx_backlight','olx_defect','olx_defect_text']
+  const coreOptions = ['olx_cpu_cores_4', 'olx_cpu_cores_6'].map(id => document.getElementById(id));
+  coreOptions.forEach(checkbox => checkbox.addEventListener('change', () => {
+    if(checkbox.checked) coreOptions.forEach(other => { if(other !== checkbox) other.checked = false; });
+    generateOlx();
+  }));
+
+  ['olx_type','olx_model','olx_model_custom','olx_model_details','olx_cpu','olx_cpu_custom','olx_cpu_details','olx_ram','olx_ssd','olx_gpu','olx_gpu_custom','olx_screen_size','olx_code','olx_battery','olx_price','olx_state','olx_backlight','olx_defect','olx_defect_text']
     .forEach(id => {
       const el = document.getElementById(id);
       if(el){
@@ -474,13 +550,18 @@ function showToast(text){
 function switchGenerator(viewId){
   document.querySelectorAll('.generator-view').forEach(v => v.classList.remove('active'));
   document.getElementById(viewId).classList.add('active');
-  document.querySelectorAll('.switch-btn').forEach(btn => btn.classList.remove('active'));
-  document.querySelector(`.switch-btn[data-view="${viewId}"]`).classList.add('active');
+  document.querySelectorAll('.switch-btn').forEach(btn => {
+    const active = btn.dataset.view === viewId;
+    btn.classList.toggle('active', active);
+    if(active) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
+  });
 }
 function generateResults(){
   generateOlx();
   generateTelegram();
   switchGenerator('resultsView');
+  showToast('Описи готові');
 }
 document.querySelectorAll('.switch-btn').forEach(btn => btn.addEventListener('click', () => switchGenerator(btn.dataset.view)));
 
@@ -509,6 +590,9 @@ function generateOlx(){
   const cpu = cpuSelect === 'Інше'
     ? document.getElementById('olx_cpu_custom').value + cpuDetails
     : cpuSelect;
+  const cores = document.getElementById('olx_cpu_cores_4').checked ? '4 ядра 8 потоків'
+    : document.getElementById('olx_cpu_cores_6').checked ? '6 ядер 12 потоків' : '';
+  const coresText = cores ? ` <strong>${cores}</strong>` : '';
   const ramValue = document.getElementById('olx_ram').value;
   const ram = parseInt(ramValue, 10) >= 32 ? `<strong>${ramValue}</strong>` : ramValue;
   const ssdValue = document.getElementById('olx_ssd').value;
@@ -518,6 +602,8 @@ function generateOlx(){
     ? (document.getElementById('olx_gpu_custom').value.trim() || 'Інше')
     : gpuSelect;
   const gpu = gpuRaw.includes("Quadro") ? `<strong>${gpuRaw}</strong>` : gpuRaw;
+  const screenSizeValue = document.getElementById('olx_screen_size').value;
+  const screenSize = screenSizeValue === '17.3' ? `<strong>${screenSizeValue}</strong>` : screenSizeValue;
   const code = document.getElementById('olx_code').value.trim();
   const state = document.getElementById('olx_state').value;
   const battery = document.getElementById('olx_battery').value.trim();
@@ -531,21 +617,17 @@ function generateOlx(){
 
   let descriptionText = "";
   if(model.includes("EliteBook")){
-    descriptionText = `з процесором ${cpu}, ${ram}, та накопичувачем на ${ssd}. Відмінний вибір для роботи та навчання.`;
+    descriptionText = `з процесором ${cpu}${coresText}, ${ram}, та накопичувачем на ${ssd}. Відмінний вибір для роботи та навчання.`;
   }
   if(model.includes("Zbook")){
-    let cores = "";
-    if(cpu.includes("7820")) cores = "4 ядер 8 потоків";
-    if(cpu.includes("8750") || cpu.includes("9850")) cores = "6 ядер 12 потоків";
-    const coresText = cores ? ` <strong>${cores}</strong>` : "";
     descriptionText = `мобільна робоча станція для професійних задач. Ноутбук сформований на платформі, що орієнтована на виконання професійних прикладних задач, і комплектується процесором ${cpu}${coresText}, що визначає клас пристрою як мобільну робочу станцію. Система постачається з ${ram}, що дозволяє обробляти великі обсяги даних.`;
   }
   if(!descriptionText){
-    descriptionText = `з процесором ${cpu}, ${ram}, та накопичувачем на ${ssd}. Відмінний вибір для роботи та навчання.`;
+    descriptionText = `з процесором ${cpu}${coresText}, ${ram}, та накопичувачем на ${ssd}. Відмінний вибір для роботи та навчання.`;
   }
 
   const characteristics = [
-    "Екран - 15.6, FHD (1920 x 1080)",
+    `Екран - ${screenSize}, FHD (1920 x 1080)`,
     `Процесор - ${cpu}`,
     `Оперативка - ${ram}`,
     `Пам'ять - ${ssd}`,
@@ -604,7 +686,6 @@ ${defectBlock}
 
 `;
   document.getElementById('olx_result').value = text.trim();
-  showToast('OLX опис згенеровано');
 }
 function generateTelegram(){
   const modelSelect = document.getElementById('olx_model').value;
@@ -633,6 +714,8 @@ function generateTelegram(){
   const gpu = gpuSelect === 'Інше'
     ? (document.getElementById('olx_gpu_custom').value.trim() || 'Інше')
     : gpuSelect;
+  const screenSizeValue = document.getElementById('olx_screen_size').value;
+  const screenSize = screenSizeValue === '17.3' ? `**${screenSizeValue}"**` : `${screenSizeValue}"`;
   const battery = document.getElementById('olx_battery').value.trim();
   const condition = document.getElementById('olx_state').value;
   const defect = document.getElementById('olx_defect').checked;
@@ -648,7 +731,7 @@ function generateTelegram(){
     `💾 Жорсткий диск: ${disk}\n` +
     `🎮 Відеокарта: **${gpu}**\n` +
     `🔋 Стан батареї: **${battery}%**\n` +
-    `📐 Екран: 15.6" з роздільною здатністю [1920x1080]\n` +
+    `📐 Екран: ${screenSize} з роздільною здатністю [1920x1080]\n` +
     `🌟 Стан: **${condition}**\n` +
     defectLine +
     `🔧 Проведено чистку і заміну термопасти\n` +
@@ -662,7 +745,6 @@ function generateTelegram(){
     `🟢🟢🟢 В наявності 🟢🟢🟢`;
 
   document.getElementById('tg_result').value = text;
-  showToast('Telegram текст згенеровано');
 }
 function escapeHtml(value){
   return String(value || '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
