@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "hp-elitebook-850-g7",
+      "brand": "HP",
+      "model": "EliteBook 850 G7"
+    },
+    {
+      "id": "hp-zbook-g4",
+      "brand": "HP",
+      "model": "Zbook G4"
+    },
+    {
+      "id": "hp-zbook-g5",
+      "brand": "HP",
+      "model": "Zbook G5"
+    },
+    {
+      "id": "hp-zbook-g6",
+      "brand": "HP",
+      "model": "Zbook G6"
+    }
+  ]
+}

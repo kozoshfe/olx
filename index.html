@@ -48,7 +48,7 @@ button,input,select,textarea{font:inherit}
 .switcher-wrap{display:flex;justify-content:center}
 .switcher{
   display:grid;
-  grid-template-columns:repeat(3,1fr);
+  grid-template-columns:repeat(4,1fr);
   gap:8px;
   padding:8px;
   background:rgba(9,18,39,.65);
@@ -84,6 +84,34 @@ button,input,select,textarea{font:inherit}
 .section-step{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border:1px solid rgba(122,150,212,.2);border-radius:8px;color:#9fb9ef;font-size:12px}
 .input-layout .parameter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;align-items:start}
 .input-layout .field{min-width:0}
+.field-link{align-self:flex-start;border:0;padding:2px 0;background:none;color:#9dbbff;font-size:13px;cursor:pointer;text-align:left}
+.configuration-layout{max-width:1040px;margin:18px auto 0;display:grid;gap:18px}
+.configuration-layout .form-card{padding:24px}
+.configuration-layout label{font-size:14px}
+.configuration-layout input{min-height:48px;border-radius:12px}
+.catalog-tabs{display:flex;gap:8px;margin:0 0 24px;flex-wrap:wrap}
+.catalog-tab{flex:1;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:#0c1630;color:#b9c7e7;font-weight:800;cursor:pointer}
+.catalog-tab.active{background:rgba(79,135,255,.18);border-color:rgba(79,135,255,.55);color:var(--text)}
+.configuration-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px}
+.configuration-form .field{min-width:0}
+.configuration-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.configuration-actions .btn{min-height:46px;border-radius:12px}
+.configuration-error{color:#ffb4b4;font-size:14px;line-height:1.5;margin:14px 0 0}
+.configuration-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.configuration-heading .section-title{margin:0}
+.configuration-count{color:var(--muted);font-size:14px}
+.model-list{display:grid;gap:10px}
+.model-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px;border:1px solid var(--line);border-radius:14px;background:rgba(7,15,35,.35)}
+.model-name{min-width:0;overflow-wrap:anywhere;line-height:1.5}
+.model-brand{display:block;margin-bottom:3px;font-size:14px;color:#9dbbff}
+.model-name strong{font-size:16px}
+.model-actions{display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap}
+.model-action{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.035);color:#dce7ff;font-size:14px;cursor:pointer}
+.model-action.danger{color:#ffb4b4}
+.model-empty{margin:0;padding:28px 16px;border:1px dashed rgba(122,150,212,.3);border-radius:14px;color:var(--muted);line-height:1.6;text-align:center}
+.configuration-layout button:disabled{opacity:.55;cursor:wait;transform:none}
+.configuration-layout .model-action:disabled{cursor:default}
+[hidden]{display:none !important}
 .custom-fields{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;padding:16px;background:rgba(79,135,255,.045);border:1px solid rgba(122,150,212,.16);border-radius:14px}
 .custom-fields.single-field{grid-template-columns:1fr}
 .input-layout select,.input-layout input:not([type="checkbox"]){height:48px;min-width:0;padding:0 14px;border-radius:12px;line-height:normal}
@@ -270,7 +298,13 @@ textarea{
   body{padding:14px}
   .header{width:100%}
   .form-card,.output-card,.input-layout .form-card{padding:16px}
-  .grid,.input-layout .parameter-grid,.custom-fields{grid-template-columns:1fr}
+  .grid,.input-layout .parameter-grid,.custom-fields,.configuration-form{grid-template-columns:1fr}
+  .configuration-layout .form-card{padding:16px}
+  .configuration-form{gap:16px}
+  .configuration-actions .btn{flex:1}
+  .model-row{align-items:flex-start;flex-direction:column;gap:12px}
+  .model-actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .model-actions button{flex:1}
   .input-layout .section-title{margin-bottom:8px}
   .form-intro{margin-bottom:20px}
   .custom-fields{padding:12px}
@@ -278,7 +312,7 @@ textarea{
   .input-layout .actions{margin-top:20px;padding-top:16px}
   .parameter-section + .parameter-section{margin-top:20px;padding-top:20px}
   .copy-row{grid-template-columns:1fr}
-  .switcher{width:100%}
+  .switcher{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
   .switch-btn{min-width:0;min-height:46px;padding:0 8px;font-size:13px}
 }
 </style>
@@ -291,6 +325,7 @@ textarea{
         <button class="switch-btn active" data-view="inputView" type="button" aria-current="page" aria-controls="inputView">Параметри</button>
         <button class="switch-btn" data-view="resultsView" type="button" aria-controls="resultsView">Результати</button>
         <button class="switch-btn" data-view="wordView" type="button" aria-controls="wordView">Чек-лист</button>
+        <button class="switch-btn" data-view="configurationView" type="button" aria-controls="configurationView">Конфігурація</button>
       </div>
     </div>
   </div>
@@ -484,10 +519,70 @@ textarea{
       </div>
     </div>
   </section>
+  <section id="configurationView" class="generator-view" aria-labelledby="configuration_page_title">
+    <div class="configuration-layout">
+      <div class="card form-card">
+        <h2 id="configuration_page_title" class="section-title">Конфігурація</h2>
+        <div class="catalog-tabs" role="group" aria-label="Тип конфігурації">
+          <button class="catalog-tab active" type="button" data-catalog="models" aria-pressed="true" aria-controls="model_form">Ноутбуки</button>
+          <button class="catalog-tab" type="button" data-catalog="processors" aria-pressed="false" aria-controls="processor_form">Процесори</button>
+          <button class="catalog-tab" type="button" data-catalog="graphics" aria-pressed="false" aria-controls="graphics_form">Відеокарти</button>
+        </div>
+        <form id="model_form" data-catalog-form="models">
+          <div class="configuration-form">
+            <div class="field">
+              <label for="config_brand">Марка</label>
+              <input id="config_brand" list="config_brands" placeholder="Наприклад: Lenovo" maxlength="60" required autocomplete="off" aria-describedby="configuration_error">
+              <datalist id="config_brands"></datalist>
+            </div>
+            <div class="field">
+              <label for="config_model">Модель</label>
+              <input id="config_model" placeholder="Наприклад: ThinkPad T14 Gen 2" maxlength="120" required autocomplete="off" aria-describedby="configuration_error">
+            </div>
+          </div>
+          <div class="configuration-actions">
+            <button id="save_model" class="btn btn-primary" type="submit" disabled>Додати модель</button>
+            <button id="cancel_model_edit" class="btn btn-secondary" type="button" hidden>Скасувати</button>
+          </div>
+        </form>
+        <form id="processor_form" data-catalog-form="processors" hidden>
+          <div class="field">
+            <label for="config_processor">Процесор</label>
+            <input id="config_processor" placeholder="Наприклад: AMD Ryzen 5 5600U" maxlength="120" required autocomplete="off" aria-describedby="configuration_error">
+          </div>
+          <div class="configuration-actions">
+            <button id="save_processor" class="btn btn-primary" type="submit" disabled>Додати процесор</button>
+            <button id="cancel_processor_edit" class="btn btn-secondary" type="button" hidden>Скасувати</button>
+          </div>
+        </form>
+        <form id="graphics_form" data-catalog-form="graphics" hidden>
+          <div class="field">
+            <label for="config_graphics">Відеокарта</label>
+            <input id="config_graphics" placeholder="Наприклад: NVIDIA GeForce RTX 3060" maxlength="120" required autocomplete="off" aria-describedby="configuration_error">
+          </div>
+          <div class="configuration-actions">
+            <button id="save_graphics" class="btn btn-primary" type="submit" disabled>Додати відеокарту</button>
+            <button id="cancel_graphics_edit" class="btn btn-secondary" type="button" hidden>Скасувати</button>
+          </div>
+        </form>
+        <p id="configuration_error" class="configuration-error" role="alert" hidden></p>
+        <button id="retry_configuration" class="field-link" type="button" hidden>Повторити завантаження</button>
+      </div>
+      <div class="card form-card">
+        <div class="configuration-heading">
+          <h3 id="catalog_list_title" class="section-title">Збережені моделі</h3>
+          <span id="model_count" class="configuration-count"></span>
+        </div>
+        <div id="model_list" class="model-list"></div>
+      </div>
+    </div>
+  </section>
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+<script src="./configuration.js"></script>
+<script src="./configuration-ui.js"></script>
 <script>
 
 function toggleCustomField(prefix, field){
@@ -580,11 +675,7 @@ async function copyField(id, successText){
 }
 function generateOlx(){
   const type = document.getElementById('olx_type').value;
-  const modelSelect = document.getElementById('olx_model').value;
-  const modelDetails = document.getElementById('olx_model_details').value.trim();
-  const model = modelSelect === 'Інше'
-    ? [document.getElementById('olx_model_custom').value, modelDetails].filter(Boolean).join(' ')
-    : modelSelect;
+  const model = selectedLaptopName();
   const cpuSelect = document.getElementById('olx_cpu').value;
   const cpuDetails = document.getElementById('olx_cpu_details').value.trim();
   const cpu = cpuSelect === 'Інше'
@@ -688,11 +779,7 @@ ${defectBlock}
   document.getElementById('olx_result').value = text.trim();
 }
 function generateTelegram(){
-  const modelSelect = document.getElementById('olx_model').value;
-  const modelDetails = document.getElementById('olx_model_details').value.trim();
-  const rawModel = modelSelect === 'Інше'
-    ? [document.getElementById('olx_model_custom').value, modelDetails].filter(Boolean).join(' ')
-    : modelSelect;
+  const rawModel = selectedLaptopName();
   const model = ({
     'HP Zbook G4': 'HP Zbook 15 G4',
     'HP Zbook G5': 'HP Zbook 15 G5',
@@ -725,7 +812,7 @@ function generateTelegram(){
 
   const text = `💻 ${model}\n` +
     `🔢 Номер ноутбука: **${number}**\n` +
-    `📍 Бренд: HP\n` +
+    `📍 Бренд: ${selectedLaptopBrand()}\n` +
     `🛠 Процесор: ${cpu}\n` +
     `🧠 Оперативна пам'ять: ${ram}\n` +
     `💾 Жорсткий диск: ${disk}\n` +
@@ -1057,6 +1144,7 @@ function downloadWordChecklist(){
   showToast('DOCX-документ завантажено');
 }
 bindGeneratorEvents();
+initializeNotebookConfiguration();
 generateOlx();
 generateTelegram();
 renderChecklistEditor();
